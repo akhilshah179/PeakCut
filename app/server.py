@@ -70,6 +70,11 @@ async def _http_exc(_, e):
 
 # ---- pages ------------------------------------------------------------------------------------
 
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
 @app.get("/")
 def root():
     return RedirectResponse("/app/home")
@@ -833,7 +838,15 @@ def test_ai(body: dict = Body(default={})):
         result = {"ok": True, "message": f"Connected - {ai.PROVIDERS[cfg['provider']]['label']} replied \"{reply}\".",
                   "at": iso(datetime.now())}
     except ai.AIError as e:
-        result = {"ok": False, "message": str(e), "at": iso(datetime.now())}
+        msg = str(e)
+        if "404" in msg or "not found" in msg.lower() or "does not exist" in msg.lower():
+            msg = "This model was retired – click Find models."
+        result = {"ok": False, "message": msg, "at": iso(datetime.now())}
+    except Exception as e:
+        msg = str(e)
+        if "404" in msg or "not found" in msg.lower() or "does not exist" in msg.lower():
+            msg = "This model was retired – click Find models."
+        result = {"ok": False, "message": f"Connection error: {msg}", "at": iso(datetime.now())}
     db.set_setting("ai_last_test", result)
     return result
 
@@ -841,9 +854,13 @@ def test_ai(body: dict = Body(default={})):
 @app.post("/api/ai/models")
 def find_models(body: dict = Body(default={})):
     cfg = _ai_cfg_from(body)
+    if ai.PROVIDERS.get(cfg["provider"], {}).get("needs_key") and not cfg.get("key"):
+        err(400, "Paste your API key first")
     try:
         return {"models": ai.list_models(cfg)}
     except ai.AIError as e:
+        err(400, str(e))
+    except Exception as e:
         err(400, str(e))
 
 
@@ -890,6 +907,18 @@ _include_routers()
 
 
 def main():
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            kernel32 = ctypes.windll.kernel32
+            h_stdin = kernel32.GetStdHandle(-10)  # STD_INPUT_HANDLE = -10
+            mode = ctypes.c_ulong()
+            if kernel32.GetConsoleMode(h_stdin, ctypes.byref(mode)):
+                # Disable ENABLE_QUICK_EDIT_MODE (0x0040), ensure ENABLE_EXTENDED_FLAGS (0x0080)
+                new_mode = (mode.value & ~0x0040) | 0x0080
+                kernel32.SetConsoleMode(h_stdin, new_mode)
+        except Exception:
+            pass
     import socket
     import uvicorn
     with socket.socket() as sock:

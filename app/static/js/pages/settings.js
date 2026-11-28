@@ -29,7 +29,7 @@ async function aiPane(pane) {
       <span class="hint" data-keyhint></span></label>
     <label class="field" data-baserow>Base URL <span class="hint">Your OpenAI-compatible endpoint, e.g. http://localhost:1234/v1 (LM Studio) or https://api.together.xyz/v1</span>
       <input class="input" data-base value="${esc(st.base_url || "")}" placeholder="https://…/v1"></label>
-    <label class="field">Model <span class="hint">Add fallback models separated by commas - they're tried in order if one fails (e.g. <code>gemini-2.5-flash, gemini-2.5-flash-lite</code>).</span>
+    <label class="field">Model <span class="hint">Add fallback models separated by commas - they're tried in order if one fails (e.g. <code>gemini-3.5-flash, gemini-3.5-flash-lite</code>).</span>
       <div class="row"><input class="input grow" data-model list="model-list" value="${esc(st.model || "")}"><datalist id="model-list"></datalist>
       <button class="btn" data-find>${icon("search")}Find models</button></div>
       <span class="hint" data-modelhint></span></label>
@@ -50,27 +50,54 @@ async function aiPane(pane) {
   }
   refreshFields();
   $("[data-provider]").onchange = (e) => { provider = e.target.value; $("[data-model]").value = ""; refreshFields(); };
+  const hasKey = () => {
+    const p = P(provider);
+    if (!p.needs_key) return true;
+    if ($("[data-key]").value.trim()) return true;
+    return Boolean(provider === st.provider && st.key_last4);
+  };
   const body = () => ({ provider, key: $("[data-key]").value.trim() || undefined, model: $("[data-model]").value.trim(), base_url: $("[data-base]").value.trim() });
   $("[data-find]").onclick = async (e) => {
+    if (!hasKey()) {
+      $("[data-modelhint]").innerHTML = `<span style="color:var(--bad)">Paste your API key first</span>`;
+      $("[data-key]")?.focus();
+      return;
+    }
     const b = e.currentTarget; b.disabled = true; $("[data-modelhint]").textContent = "Asking the service for its models…";
     try {
       const r = await api("/api/ai/models", { method: "POST", body: body() });
       $("#model-list").innerHTML = r.models.map((m) => `<option value="${esc(m)}">`).join("");
       $("[data-modelhint]").innerHTML = r.models.length ? `${r.models.length} models found - click the Model field to pick one.` : "No models found.";
       $("[data-model]").focus();
-    } catch (err) { $("[data-modelhint]").innerHTML = `<span style="color:var(--bad)">${esc(err.message)}</span>`; }
+    } catch (err) {
+      let msg = err.message || "";
+      if (msg.includes("404") || /not found|retired/i.test(msg)) msg = "This model was retired – click Find models.";
+      $("[data-modelhint]").innerHTML = `<span style="color:var(--bad)">${esc(msg)}</span>`;
+    }
     b.disabled = false;
   };
   $("[data-save]").onclick = async (e) => {
+    if (!hasKey()) {
+      $("[data-result]").innerHTML = resultHtml({ ok: false, message: "Paste your API key first" });
+      $("[data-key]")?.focus();
+      return;
+    }
     const b = e.currentTarget; b.disabled = true; $("[data-result]").innerHTML = `<div class="result">Testing…</div>`;
     try {
       await api("/api/ai", { method: "PUT", body: body() });
       const r = await api("/api/ai/test", { method: "POST" });
+      if (!r.ok && (r.message?.includes("404") || /not found|retired/i.test(r.message || ""))) {
+        r.message = "This model was retired – click Find models.";
+      }
       $("[data-result]").innerHTML = resultHtml(r);
       await refreshBoot();
       if (r.ok) { toast("AI connected."); }
       aiPane(pane);
-    } catch (err) { $("[data-result]").innerHTML = resultHtml({ ok: false, message: err.message }); }
+    } catch (err) {
+      let msg = err.message || "";
+      if (msg.includes("404") || /not found|retired/i.test(msg)) msg = "This model was retired – click Find models.";
+      $("[data-result]").innerHTML = resultHtml({ ok: false, message: msg });
+    }
     b.disabled = false;
   };
   const clr = $("[data-clear]");

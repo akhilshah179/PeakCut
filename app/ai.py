@@ -4,7 +4,7 @@ import time
 import requests
 
 PROVIDERS = {
-    "gemini":     {"label": "Google Gemini", "model": "gemini-2.5-flash",
+    "gemini":     {"label": "Google Gemini", "model": "gemini-3.5-flash",
                    "key_url": "https://aistudio.google.com/apikey", "needs_key": True},
     "openai":     {"label": "OpenAI", "model": "gpt-4.1-mini",
                    "key_url": "https://platform.openai.com/api-keys", "needs_key": True,
@@ -69,7 +69,7 @@ def explain(status, msg, cfg, model):
     if status == 429:
         return f"Rate limited by {name} - too many requests, try again in a minute. ({msg})"
     if status == 404 or "not found" in low or "does not exist" in low:
-        return f"Model '{model}' was not found on {name}. Use \"Find models\" to pick one. ({msg})"
+        return "This model was retired – click Find models."
     if status == 402:
         return f"{name} says payment is required - add credit to your account. ({msg})"
     return f"{name} returned HTTP {status}: {msg}"
@@ -180,6 +180,8 @@ def call(cfg, system, user, kind="other", log=None, json_mode=True, max_tokens=8
 
 def list_models(cfg, timeout=20):
     p, key = cfg["provider"], (cfg.get("key") or "").strip()
+    if PROVIDERS.get(p, {}).get("needs_key") and not key:
+        raise AIError("Paste your API key first")
     try:
         if p == "gemini":
             r = requests.get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
@@ -208,6 +210,12 @@ def list_models(cfg, timeout=20):
         raise AIError("Couldn't connect - check your internet connection.")
     except requests.exceptions.Timeout:
         raise AIError("The AI service took too long to answer.")
+    except requests.exceptions.RequestException as e:
+        raise AIError(f"Network error: {e}")
+    except Exception as e:
+        if isinstance(e, AIError):
+            raise
+        raise AIError(str(e))
 
 
 def test(cfg, log=None):

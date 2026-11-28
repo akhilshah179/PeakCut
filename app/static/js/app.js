@@ -158,17 +158,50 @@ export async function refreshBoot() {
   return b;
 }
 
+let serverDown = false;
+function updateServerBanner(down) {
+  const sb = $("#server-banner");
+  if (!sb) return;
+  sb.innerHTML = down ? `<div class="banner banner-bad">${icon("alert")}<div>PeakCut stopped — start run.bat again</div></div>` : "";
+}
+
+async function pollHealth() {
+  try {
+    const res = await fetch("/api/health", { cache: "no-store" });
+    if (res.ok) {
+      if (serverDown) {
+        serverDown = false;
+        updateServerBanner(false);
+        refreshBoot().catch(() => {});
+      }
+      return;
+    }
+  } catch (e) {
+    // server unreachable
+  }
+  if (!serverDown) {
+    serverDown = true;
+    updateServerBanner(true);
+  }
+}
+
 async function start() {
   try { if (localStorage.getItem("pc-collapsed") || window.innerWidth < 900) $("#shell").classList.add("collapsed"); } catch (e) { /* ignore */ }
   $("#topbar").innerHTML = `<div class="tt"></div><div class="right"></div>`;
+  setInterval(pollHealth, 2500);
   try { await refreshBoot(); }
-  catch (e) { $("#content").innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  catch (e) {
+    serverDown = true;
+    updateServerBanner(true);
+    $("#content").innerHTML = `<div class="card">${esc(e.message)}</div>`;
+    return;
+  }
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href^='/app']");
     if (a && !a.target && !e.ctrlKey && !e.metaKey && e.button === 0) { e.preventDefault(); go(a.getAttribute("href")); }
   });
   window.addEventListener("popstate", route);
-  setInterval(() => refreshBoot().catch(() => {}), 4000);
+  setInterval(() => { if (!serverDown) refreshBoot().catch(() => {}); }, 4000);
   route();
 }
 

@@ -177,7 +177,7 @@ Configure your preferred LLM provider in **Settings → AI** to enable contextua
 
 | Provider | Model Recommendations | Where to obtain API Key |
 |---|---|---|
-| **Google Gemini** | `gemini-2.5-flash`, `gemini-2.5-flash-lite` | [Google AI Studio](https://aistudio.google.com/apikey) *(Free Tier available)* |
+| **Google Gemini** | `gemini-3.5-flash`, `gemini-3.5-flash-lite` | [Google AI Studio](https://aistudio.google.com/apikey) *(Free Tier available)* |
 | **OpenAI** | `gpt-4.1-mini`, `gpt-4.1` | [OpenAI Platform](https://platform.openai.com/api-keys) |
 | **Anthropic Claude** | `claude-3-7-sonnet`, `claude-3-5-haiku` | [Anthropic Console](https://console.anthropic.com/settings/keys) |
 | **Groq** | `llama-3.3-70b-versatile` | [Groq Console](https://console.groq.com/keys) *(Ultra-fast inference)* |
@@ -185,7 +185,7 @@ Configure your preferred LLM provider in **Settings → AI** to enable contextua
 | **Ollama (Local)** | `llama3.1`, `mistral`, `qwen2.5` | Run locally via `ollama run llama3.1` (no key required) |
 | **Custom OpenAI-Compatible** | LM Studio, vLLM, LocalAI | Enter your server's endpoint (e.g. `http://localhost:1234/v1`) |
 
-*Fallback models can be configured as comma-separated values (e.g., `gemini-2.5-flash, gemini-2.5-flash-lite`).*
+*Fallback models can be configured as comma-separated values (e.g., `gemini-3.5-flash, gemini-3.5-flash-lite`).*
 
 ---
 

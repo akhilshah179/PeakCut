@@ -8,7 +8,7 @@ export async function api(path, opts = {}) {
   }
   let r;
   try { r = await fetch(path, o); }
-  catch (e) { throw new Error("Can't reach PeakCut - is the app window still open?"); }
+  catch (e) { throw new Error("Can't reach PeakCut — the app window was closed or crashed. Start run.bat again and refresh (F5)."); }
   const ct = r.headers.get("content-type") || "";
   const data = ct.includes("json") ? await r.json() : null;
   if (!r.ok) throw new Error((data && (data.error || data.detail)) || `Request failed (${r.status})`);

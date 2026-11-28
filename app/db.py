@@ -195,7 +195,7 @@ def session():
 
 DEFAULT_SETTINGS = {
     "ai_provider": "gemini",
-    "ai_model": "gemini-2.5-flash",
+    "ai_model": "gemini-3.5-flash",
     "ai_base_url": "",                  # for the custom OpenAI-compatible service
     "whisper_model": "base",
     "library_dir": str(config.DEFAULT_LIBRARY),

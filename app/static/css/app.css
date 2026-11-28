@@ -79,6 +79,8 @@ h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
 .banner { display: flex; align-items: center; gap: 12px; margin: 14px 28px 0; padding: 11px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--ink-2); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
 .banner svg { color: var(--accent); }
 .banner .btn { margin-left: auto; }
+.banner.banner-bad { background: var(--bad-soft); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, transparent); font-weight: 500; }
+.banner.banner-bad svg { color: var(--bad); }
 
 /* ---------- primitives ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--card); color: var(--ink); font-weight: 600; font-size: 13.5px; cursor: pointer; transition: background .15s, border-color .15s, transform .05s, box-shadow .15s; white-space: nowrap; }

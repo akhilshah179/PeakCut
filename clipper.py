@@ -31,7 +31,7 @@ ERROR_LOG = HERE / "error_log.txt"
 
 PROVIDERS = ("gemini", "openai", "groq", "openrouter", "anthropic", "ollama")
 DEFAULT_MODELS = {
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash",
     "openai": "gpt-4.1-mini",
     "groq": "llama-3.3-70b-versatile",
     "openrouter": "google/gemini-2.5-flash",
@@ -542,7 +542,7 @@ def explain_http_error(r, cfg):
         return (f"Your AI key was rejected by {cfg['provider']} ({msg}).\n"
                 f"       Check AI_KEY in settings.txt" + (f" - get a key at {key_page}" if key_page else "") + ".")
     if r.status_code == 404:
-        return f"Model '{cfg['model']}' was not found on {cfg['provider']}. Check AI_MODEL in settings.txt. ({msg})"
+        return "This model was retired – click Find models."
     if r.status_code == 413:
         return f"The transcript is too big for this model / plan on {cfg['provider']}. ({msg})"
     return f"{cfg['provider']} returned HTTP {r.status_code}: {msg}"
