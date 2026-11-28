@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeakCut</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css?v=1">
+  <script>
+    try { const t = localStorage.getItem("pc-theme") || "light"; if (t !== "system") document.documentElement.dataset.theme = t; } catch (e) { document.documentElement.dataset.theme = "light"; }
+  </script>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="side" id="side"></aside>
+    <div class="main-wrap">
+      <div class="main">
+        <header class="topbar" id="topbar"></header>
+        <div id="banner"></div>
+        <section class="content" id="content"></section>
+      </div>
+    </div>
+  </div>
+  <div id="modals"></div>
+  <div class="toasts" id="toasts"></div>
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script type="module" src="/static/js/app.js?v=1"></script>
+</body>
+</html>

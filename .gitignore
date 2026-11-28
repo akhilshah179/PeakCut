@@ -1,0 +1,56 @@
+# ==========================================
+# Git Ignore Configuration for PeakCut
+# ==========================================
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local Secrets & Configuration
+# AI keys and OAuth tokens are stored encrypted in %LOCALAPPDATA%\PeakCut
+.env
+.env.*
+!.env.example
+settings.txt
+secrets.bin
+*.key
+*.pem
+
+# Data, Logs & Generated Media
+data/
+library/
+output/
+downloads/
+uploads/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+error_log.txt
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo

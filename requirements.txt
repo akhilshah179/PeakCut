@@ -1,0 +1,7 @@
+faster-whisper
+yt-dlp
+requests
+numpy
+fastapi
+uvicorn
+sqlalchemy
